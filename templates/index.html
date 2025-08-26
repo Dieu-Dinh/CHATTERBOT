@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Chatbot</title>
+	<style>
+		body {
+			background: #f5f6fa;
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100vh;
+			margin: 0;
+		}
+		.chatbox {
+			width: 350px;
+			height: 500px;
+			background: #fff;
+			border-radius: 12px;
+			box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+		}
+		.chatbox-header {
+			background: #4078c0;
+			color: #fff;
+			padding: 16px;
+			font-size: 1.2em;
+			font-weight: bold;
+			text-align: center;
+		}
+		.chatbox-messages {
+			flex: 1;
+			padding: 16px;
+			overflow-y: auto;
+			background: #f9f9f9;
+		}
+		.message {
+			margin-bottom: 14px;
+			display: flex;
+		}
+		.message.user {
+			justify-content: flex-end;
+		}
+		.message.bot {
+			justify-content: flex-start;
+		}
+		.message-content {
+			max-width: 70%;
+			padding: 10px 16px;
+			border-radius: 18px;
+			font-size: 1em;
+			line-height: 1.4;
+		}
+		.message.user .message-content {
+			background: #4078c0;
+			color: #fff;
+			border-bottom-right-radius: 4px;
+		}
+		.message.bot .message-content {
+			background: #e4e6eb;
+			color: #222;
+			border-bottom-left-radius: 4px;
+		}
+		.chatbox-input {
+			display: flex;
+			border-top: 1px solid #eee;
+			background: #fafbfc;
+		}
+		.chatbox-input input {
+			flex: 1;
+			border: none;
+			padding: 14px;
+			font-size: 1em;
+			outline: none;
+			background: transparent;
+		}
+		.chatbox-input button {
+			background: #4078c0;
+			color: #fff;
+			border: none;
+			padding: 0 24px;
+			cursor: pointer;
+			font-size: 1em;
+			transition: background 0.2s;
+		}
+		.chatbox-input button:hover {
+			background: #305a8c;
+		}
+	</style>
+</head>
+<body>
+	<div class="chatbox">
+		<div class="chatbox-header">Chatbot</div>
+		<div class="chatbox-messages" id="chatbox-messages"></div>
+		<form class="chatbox-input" id="chatbox-form" autocomplete="off">
+			<input type="text" id="user-input" placeholder="Nhập tin nhắn..." required />
+			<button type="submit">Gửi</button>
+		</form>
+	</div>
+	<script>
+		const form = document.getElementById('chatbox-form');
+		const input = document.getElementById('user-input');
+		const messages = document.getElementById('chatbox-messages');
+
+		function appendMessage(sender, text) {
+			const msgDiv = document.createElement('div');
+			msgDiv.className = 'message ' + sender;
+			const contentDiv = document.createElement('div');
+			contentDiv.className = 'message-content';
+			contentDiv.textContent = text;
+			msgDiv.appendChild(contentDiv);
+			messages.appendChild(msgDiv);
+			messages.scrollTop = messages.scrollHeight;
+		}
+
+		form.addEventListener('submit', function(e) {
+			e.preventDefault();
+			const userText = input.value.trim();
+			if (!userText) return;
+			appendMessage('user', userText);
+			input.value = '';
+			// Gửi tin nhắn đến server (Flask)
+			fetch('/chat', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({ message: userText })
+			})
+			.then(res => res.json())
+			.then(data => {
+				appendMessage('bot', data.reply);
+			})
+			.catch(() => {
+				appendMessage('bot', 'Lỗi kết nối đến server.');
+			});
+		});
+	</script>
+</body>
+</html>
